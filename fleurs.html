@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dessine des fleurs</title>
+    <style>
+        /* RESET CSS pour garantir le plein écran */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background-color: #000; /* Fond noir profond */
+            overflow: hidden; /* Empêche le scroll */
+            /* CHANGEMENT DE POLICE ICI POUR LA COHÉRENCE (Arial) */
+            font-family: 'Arial', sans-serif; 
+        }
+
+        /* Le Canvas prend tout l'espace derrière */
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* Le texte par dessus */
+        .ui-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 2;
+            text-align: center;
+            color: white;
+            pointer-events: none; /* Laisse passer les clics vers le canvas */
+            transition: opacity 0.5s ease;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            font-weight: bold; /* Un peu plus gras pour matcher l'autre page */
+        }
+
+        p {
+            font-size: 1.5rem; /* Un peu plus grand */
+            opacity: 0.9;
+        }
+
+        /* Bouton Clean discret en bas */
+        .clean-btn {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s;
+            font-family: 'Arial', sans-serif; /* Même police */
+            font-size: 1rem;
+        }
+
+        .clean-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ui-container" id="ui">
+        <h1>Dessine des fleurs</h1>
+        <p>Clique pour les faire pousser</p>
+    </div>
+
+    <button class="clean-btn">Tout effacer</button>
+
+    <canvas id="canvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const ui = document.getElementById('ui');
+        const cleanBtn = document.querySelector('.clean-btn');
+
+        let width, height;
+        let flowers = []; 
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // --- CLASSE FLEUR ---
+        class Flower {
+            constructor(x, y) {
+                this.x = x;
+                this.y = height; 
+                this.targetY = y; 
+                this.currentY = height; 
+                this.growthSpeed = 2 + Math.random() * 3;
+                
+                const hue = Math.random() * 60 + 300; 
+                this.color = `hsl(${hue}, 80%, 60%)`;
+                
+                this.angle = 0; 
+                this.angleSpeed = 0.05 + Math.random() * 0.05;
+                this.stemWidth = 2 + Math.random() * 2;
+                
+                this.stemPoints = []; 
+                
+                this.bloomed = false; 
+                this.petalSize = 0;
+                this.maxPetalSize = 15 + Math.random() * 20;
+            }
+
+            update() {
+                if (this.currentY > this.targetY) {
+                    this.currentY -= this.growthSpeed;
+                    this.angle += this.angleSpeed;
+                    
+                    const xOffset = Math.sin(this.angle) * 2; 
+                    this.stemPoints.push({x: this.x + xOffset, y: this.currentY});
+                } else {
+                    this.bloomed = true;
+                }
+
+                if (this.bloomed && this.petalSize < this.maxPetalSize) {
+                    this.petalSize += 0.5;
+                }
+            }
+
+            draw(ctx) {
+                ctx.beginPath();
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = "rgba(100, 255, 100, 0.5)";
+                ctx.strokeStyle = "#4a8a4a"; 
+                ctx.lineWidth = this.stemWidth;
+                
+                if (this.stemPoints.length > 0) {
+                    ctx.moveTo(this.stemPoints[0].x, this.stemPoints[0].y);
+                    for (let p of this.stemPoints) {
+                        ctx.lineTo(p.x, p.y);
+                    }
+                }
+                ctx.stroke();
+
+                if (this.bloomed || this.petalSize > 0) {
+                    ctx.save();
+                    ctx.translate(this.stemPoints[this.stemPoints.length-1].x, this.stemPoints[this.stemPoints.length-1].y);
+                    
+                    ctx.shadowBlur = 25;
+                    ctx.shadowColor = this.color;
+                    ctx.fillStyle = this.color;
+                    
+                    ctx.globalCompositeOperation = 'lighter'; 
+
+                    for (let i = 0; i < 5; i++) {
+                        ctx.beginPath();
+                        ctx.rotate((Math.PI * 2) / 5);
+                        ctx.ellipse(0, this.petalSize, this.petalSize / 2, this.petalSize, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    
+                    ctx.beginPath();
+                    ctx.fillStyle = "#fffacd";
+                    ctx.arc(0, 0, this.petalSize / 3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.restore();
+                    ctx.globalCompositeOperation = 'source-over';
+                }
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height); 
+
+            flowers.forEach(flower => {
+                flower.update();
+                flower.draw(ctx);
+            });
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- INTERACTIONS ---
+        
+        window.addEventListener('mousedown', (e) => {
+            ui.style.opacity = 0;
+            const x = e.clientX;
+            const y = e.clientY;
+            flowers.push(new Flower(x, y));
+        });
+
+        cleanBtn.addEventListener('click', (e) => {
+            e.stopPropagation(); 
+            flowers = []; 
+            ui.style.opacity = 1; 
+        });
+
+        // Simulation automatique
+        const pointer = { x: 0.66, y: 0.3, clicked: true };
+        
+        window.setTimeout(() => {
+            pointer.x = 0.75;
+            pointer.y = 0.5;
+            
+            const autoX = pointer.x * width;
+            const autoY = pointer.y * height;
+            
+            flowers.push(new Flower(autoX, autoY));
+            ui.style.opacity = 0;
+        }, 700);
+
+    </script>
+</body>
+</html>

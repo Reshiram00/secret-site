@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pour toi ❤️</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #fce4ec; /* Fond rose clair */
+            /* --- LE FOND AVEC LES CŒURS --- */
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 24 24' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23d81b60' opacity='0.1' d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E");
+            font-family: 'Arial', sans-serif;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* --- ÉCRAN 1 : L'ENVELOPPE --- */
+        #envelope-container {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.3s, opacity 0.5s;
+            z-index: 10;
+        }
+
+        #envelope-container:hover {
+            transform: scale(1.05);
+        }
+
+        .envelope {
+            width: 300px;
+            height: 200px;
+            background-color: #ff4081;
+            position: relative;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 110px solid #d81b60;
+            z-index: 2;
+            transform-origin: top;
+            transition: transform 0.6s ease;
+        }
+
+        .heart-seal {
+            font-size: 50px;
+            z-index: 3;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.2));
+            animation: beat 1.5s infinite;
+            transition: opacity 0.3s;
+        }
+
+        .instruction {
+            position: absolute;
+            bottom: -50px;
+            width: 100%;
+            text-align: center;
+            color: #d81b60;
+            font-weight: bold;
+            font-size: 1.2rem;
+            opacity: 0.7;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        /* --- ÉCRAN 2 : LA QUESTION --- */
+        #question-container {
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.8s ease;
+            pointer-events: none;
+            display: none;
+            /* Petit fond blanc semi-transparent pour rendre le texte lisible par dessus les cœurs */
+            background: rgba(255, 255, 255, 0.6);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            color: #d81b60;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .gif-img {
+            width: 200px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .yes-button {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .no-button {
+            background-color: #f44336;
+            color: white;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .envelope-open .flap {
+            transform: rotateX(180deg);
+            z-index: 0;
+        }
+        
+        .envelope-open .heart-seal {
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="envelope-container" onclick="openLetter()">
+        <div class="envelope">
+            <div class="flap"></div>
+            <div class="heart-seal">💌</div>
+        </div>
+        <div class="instruction">Clique pour ouvrir</div>
+    </div>
+
+    <div id="question-container" class="container">
+        <img src="lovey-cats.gif" alt="Cute Gif" class="gif-img">
+        
+        <h1>Veux-tu être ma valentine ?</h1>
+        
+        <div class="buttons">
+            <button class="yes-button" onclick="handleYesClick()">Oui</button>
+            <button class="no-button" onclick="handleNoClick()">Non</button>
+        </div>
+    </div>
+
+    <script>
+        function openLetter() {
+            const envelopeContainer = document.getElementById('envelope-container');
+            const questionContainer = document.getElementById('question-container');
+
+            envelopeContainer.classList.add('envelope-open');
+
+            setTimeout(() => {
+                envelopeContainer.style.opacity = '0';
+                envelopeContainer.style.transform = 'scale(2)';
+                
+                questionContainer.style.display = 'block';
+                
+                setTimeout(() => {
+                    questionContainer.style.opacity = '1';
+                    questionContainer.style.transform = 'scale(1)';
+                    questionContainer.style.pointerEvents = 'auto';
+                    envelopeContainer.style.display = 'none';
+                }, 100);
+            }, 600);
+        }
+
+        const messages = [
+            "Tu es sûr(e) ?", "Vraiment sûr(e) ?", "Pense-y encore...", 
+            "S'il te plaît...", "Gros caca !", "Je serai très triste...", 
+            "Je vais pleurer...", "Je vais mourir...", "Ok j'arrête...", 
+            "Je rigole, dis OUI ! ❤️"
+        ];
+
+        let messageIndex = 0;
+
+        function handleNoClick() {
+            const noButton = document.querySelector('.no-button');
+            const yesButton = document.querySelector('.yes-button');
+
+            noButton.textContent = messages[messageIndex];
+            messageIndex = (messageIndex + 1) % messages.length;
+
+            const currentSize = parseFloat(window.getComputedStyle(yesButton).fontSize);
+            yesButton.style.fontSize = `${currentSize * 1.5}px`;
+        }
+
+        function handleYesClick() {
+            // ATTENTION : Vérifie que le nom du fichier est bien reponse.html
+            window.location.href = "reponse.html"; 
+        }
+    </script>
+</body>
+</html>
